@@ -1,0 +1,16 @@
+manifest:
+  # lowest version of the manifest file schema that can parse this file’s data
+  version: 0.13
+  projects:
+    - name: zephyr
+      revision: v4.4.0
+      url: https://github.com/zephyrproject-rtos/zephyr
+      path: zephyr
+      # explicitly add Zephyr-specific west extensions
+      west-commands: scripts/west-commands.yml
+      # Specify the imports to not get all the zephyr projects
+      import:
+        path-prefix: deps
+        name-allowlist:
+          - cmsis_6    # required by the ARM port for Cortex-M
+          - hal_stm32  # required by the STM32f429I
