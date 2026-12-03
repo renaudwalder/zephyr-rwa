@@ -3,3 +3,4 @@ deps/*/
 .venv/
 .vscode/
 .west/
+test/logs/*.lo*

@@ -1,0 +1,18 @@
+:name: STM32F429I Discovery test the led
+:description: This script runs Contiki on STM32F4 Discovery.
+
+logFile $CWD/test/logs/stm32f429i_blinky.log
+$name?="STM32F429_Discovery"
+mach create $name
+using sysbus
+machine LoadPlatformDescription @build/stm32f429i_disc1.repl
+peripherals
+
+$bin?=@build/zephyr/zephyr.elf
+
+logLevel -1 gpiog.greenled3
+sysbus LoadELF $bin
+
+start
+python "import time;time.sleep(15)"
+quit
