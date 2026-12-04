@@ -6,43 +6,41 @@
 
 #include <stdio.h>
 #include <zephyr/kernel.h>
-#include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/led.h>
 
 /* 1000 msec = 1 sec */
 #define SLEEP_TIME_MS   1000
 
 /* The devicetree node identifier for the "led0" alias. */
-#define LED0_NODE DT_ALIAS(led0)
+#define GREEN_LED_NODE DT_ALIAS(led0)
+
+/* Using the device instead */
+#define LED_CTRL_NODE DT_PATH(leds)
+#define RED_LED       DT_NODE_CHILD_IDX(DT_NODELABEL(red_led_4))
+
+static const struct device *const led_dev = DEVICE_DT_GET(LED_CTRL_NODE);
 
 /*
  * A build error on this line means your board is unsupported.
  * See the sample documentation for information on how to fix this.
  */
-static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(LED0_NODE, gpios);
+static const struct led_dt_spec green_led = LED_DT_SPEC_GET(GREEN_LED_NODE);
 
 int main(void)
 {
-	int ret;
-	bool led_state = true;
-
-	if (!gpio_is_ready_dt(&led)) {
+	if (!led_is_ready_dt(&green_led)) {
 		return 0;
 	}
-
-	ret = gpio_pin_configure_dt(&led, GPIO_OUTPUT_ACTIVE);
-	if (ret < 0) {
+	if (!device_is_ready(led_dev)) {
 		return 0;
 	}
-
 	while (1) {
-		ret = gpio_pin_toggle_dt(&led);
-		if (ret < 0) {
-			return 0;
-		}
-
-		led_state = !led_state;
-		printf("LED state: %s\n", led_state ? "ON" : "OFF");
-		k_msleep(SLEEP_TIME_MS);
+		led_on_dt(&green_led);
+		led_off(led_dev, RED_LED);
+		k_msleep(1000);
+		led_off_dt(&green_led);
+		led_on(led_dev, RED_LED);
+		k_msleep(1000);
 	}
 	return 0;
 }

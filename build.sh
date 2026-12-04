@@ -1,7 +1,7 @@
 #!/bin/bash
 cd "$( dirname "${BASH_SOURCE[0]}" )"
 
-./.venv/bin/west build blinky
+./.venv/bin/west build blinky --board stm32f429i_disc1
 
 # Build the latest project builded
 # Can be ambigious if there is multiple projects
